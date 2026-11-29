@@ -11,7 +11,8 @@ package paq.proyecto;
 public class OperacionesMenu extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(OperacionesMenu.class.getName());
-
+    private GestionJugadores GJ = new GestionJugadores();
+    private GestionEmpleados GE = new GestionEmpleados();
     /**
      * Creates new form OperacionesMenu
      */
@@ -32,6 +33,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenu12 = new javax.swing.JMenu();
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenu1 = new javax.swing.JMenu();
+        jMenuItem1 = new javax.swing.JMenuItem();
         jMenu2 = new javax.swing.JMenu();
         jMenu3 = new javax.swing.JMenu();
         jMenu9 = new javax.swing.JMenu();
@@ -40,6 +42,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenu10 = new javax.swing.JMenu();
         jMenu11 = new javax.swing.JMenu();
         jMenu6 = new javax.swing.JMenu();
+        jMenuItem2 = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
 
         jMenu4.setText("jMenu4");
@@ -49,6 +52,11 @@ public class OperacionesMenu extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jMenu1.setText("Jugadores");
+
+        jMenuItem1.setText("GestionarJugadores");
+        jMenuItem1.addActionListener(this::jMenuItem1ActionPerformed);
+        jMenu1.add(jMenuItem1);
+
         jMenuBar1.add(jMenu1);
 
         jMenu2.setText("Canchas");
@@ -75,6 +83,11 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenuBar1.add(jMenu5);
 
         jMenu6.setText("Empleados");
+
+        jMenuItem2.setText("GestionarEmpleados");
+        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
+        jMenu6.add(jMenuItem2);
+
         jMenuBar1.add(jMenu6);
 
         jMenu7.setText("Reportes");
@@ -95,6 +108,18 @@ public class OperacionesMenu extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+        FrmGestionJugadores frmgj = new FrmGestionJugadores(GJ);
+        frmgj.setVisible(true);
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenuItem1ActionPerformed
+
+    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+        FrmGestionEmpleados frmge = new FrmGestionEmpleados(GE);
+        frmge.setVisible(true);
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenuItem2ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -135,5 +160,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JMenu jMenu8;
     private javax.swing.JMenu jMenu9;
     private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JMenuItem jMenuItem1;
+    private javax.swing.JMenuItem jMenuItem2;
     // End of variables declaration//GEN-END:variables
 }
