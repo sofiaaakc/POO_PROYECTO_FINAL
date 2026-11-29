@@ -32,12 +32,12 @@
             <Property name="text" type="java.lang.String" value="Canchas"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="jMenuItem1">
+            <MenuItem class="javax.swing.JMenuItem" name="Mgc">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Gesti&#xf3;n de Canchas"/>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jMenuItem1ActionPerformed"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="MgcActionPerformed"/>
               </Events>
             </MenuItem>
           </SubComponents>

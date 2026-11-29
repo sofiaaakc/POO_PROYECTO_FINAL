@@ -33,7 +33,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenu1 = new javax.swing.JMenu();
         jMenu2 = new javax.swing.JMenu();
-        jMenuItem1 = new javax.swing.JMenuItem();
+        Mgc = new javax.swing.JMenuItem();
         jMenu3 = new javax.swing.JMenu();
         jMenu9 = new javax.swing.JMenu();
         jMenu8 = new javax.swing.JMenu();
@@ -54,9 +54,9 @@ public class OperacionesMenu extends javax.swing.JFrame {
 
         jMenu2.setText("Canchas");
 
-        jMenuItem1.setText("Gestión de Canchas");
-        jMenuItem1.addActionListener(this::jMenuItem1ActionPerformed);
-        jMenu2.add(jMenuItem1);
+        Mgc.setText("Gestión de Canchas");
+        Mgc.addActionListener(this::MgcActionPerformed);
+        jMenu2.add(Mgc);
 
         jMenuBar1.add(jMenu2);
 
@@ -102,12 +102,12 @@ public class OperacionesMenu extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+    private void MgcActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MgcActionPerformed
         // TODO add your handling code here:
         FrmGestionCanchas frmgcancha = new FrmGestionCanchas(this.gestionCancha);
         frmgcancha.setLocationRelativeTo(null);
         frmgcancha.setVisible(true);
-    }//GEN-LAST:event_jMenuItem1ActionPerformed
+    }//GEN-LAST:event_MgcActionPerformed
 
     /**
      * @param args the command line arguments
@@ -135,6 +135,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JMenuItem Mgc;
     private javax.swing.JMenu jMenu1;
     private javax.swing.JMenu jMenu10;
     private javax.swing.JMenu jMenu11;
@@ -148,6 +149,5 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JMenu jMenu8;
     private javax.swing.JMenu jMenu9;
     private javax.swing.JMenuBar jMenuBar1;
-    private javax.swing.JMenuItem jMenuItem1;
     // End of variables declaration//GEN-END:variables
 }
