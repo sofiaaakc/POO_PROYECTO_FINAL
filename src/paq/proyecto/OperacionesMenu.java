@@ -29,69 +29,63 @@ public class OperacionesMenu extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jMenu4 = new javax.swing.JMenu();
-        jMenu12 = new javax.swing.JMenu();
         jMenuBar1 = new javax.swing.JMenuBar();
-        jMenu1 = new javax.swing.JMenu();
-        jMenuItem1 = new javax.swing.JMenuItem();
-        jMenu2 = new javax.swing.JMenu();
-        jMenu3 = new javax.swing.JMenu();
-        jMenu9 = new javax.swing.JMenu();
-        jMenu8 = new javax.swing.JMenu();
-        jMenu5 = new javax.swing.JMenu();
-        jMenu10 = new javax.swing.JMenu();
-        jMenu11 = new javax.swing.JMenu();
-        jMenu6 = new javax.swing.JMenu();
-        jMenuItem2 = new javax.swing.JMenuItem();
-        jMenu7 = new javax.swing.JMenu();
-
-        jMenu4.setText("jMenu4");
-
-        jMenu12.setText("jMenu12");
+        Mj = new javax.swing.JMenu();
+        Mgj = new javax.swing.JMenuItem();
+        Mc = new javax.swing.JMenu();
+        Msp = new javax.swing.JMenu();
+        Msa = new javax.swing.JMenu();
+        Mpp = new javax.swing.JMenu();
+        Mrp = new javax.swing.JMenu();
+        Mgr = new javax.swing.JMenu();
+        Mopc = new javax.swing.JMenu();
+        Me = new javax.swing.JMenu();
+        Mge = new javax.swing.JMenuItem();
+        Mr = new javax.swing.JMenu();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jMenu1.setText("Jugadores");
+        Mj.setText("Jugadores");
 
-        jMenuItem1.setText("GestionarJugadores");
-        jMenuItem1.addActionListener(this::jMenuItem1ActionPerformed);
-        jMenu1.add(jMenuItem1);
+        Mgj.setText("GestionarJugadores");
+        Mgj.addActionListener(this::MgjActionPerformed);
+        Mj.add(Mgj);
 
-        jMenuBar1.add(jMenu1);
+        jMenuBar1.add(Mj);
 
-        jMenu2.setText("Canchas");
-        jMenuBar1.add(jMenu2);
+        Mc.setText("Canchas");
+        jMenuBar1.add(Mc);
 
-        jMenu3.setText("Servicios y Paquetes");
+        Msp.setText("Servicios y Paquetes");
 
-        jMenu9.setText("Servicios Adicionales");
-        jMenu3.add(jMenu9);
+        Msa.setText("Servicios Adicionales");
+        Msp.add(Msa);
 
-        jMenu8.setText("Paquetes Promocionales");
-        jMenu3.add(jMenu8);
+        Mpp.setText("Paquetes Promocionales");
+        Msp.add(Mpp);
 
-        jMenuBar1.add(jMenu3);
+        jMenuBar1.add(Msp);
 
-        jMenu5.setText("Reservas y Partidos");
+        Mrp.setText("Reservas y Partidos");
 
-        jMenu10.setText("Gestión de Reservas");
-        jMenu5.add(jMenu10);
+        Mgr.setText("Gestión de Reservas");
+        Mrp.add(Mgr);
 
-        jMenu11.setText("Operación de partido y comprobante");
-        jMenu5.add(jMenu11);
+        Mopc.setText("Operación de partido y comprobante");
+        Mrp.add(Mopc);
 
-        jMenuBar1.add(jMenu5);
+        jMenuBar1.add(Mrp);
 
-        jMenu6.setText("Empleados");
+        Me.setText("Empleados");
 
-        jMenuItem2.setText("GestionarEmpleados");
-        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
-        jMenu6.add(jMenuItem2);
+        Mge.setText("GestionarEmpleados");
+        Mge.addActionListener(this::MgeActionPerformed);
+        Me.add(Mge);
 
-        jMenuBar1.add(jMenu6);
+        jMenuBar1.add(Me);
 
-        jMenu7.setText("Reportes");
-        jMenuBar1.add(jMenu7);
+        Mr.setText("Reportes");
+        jMenuBar1.add(Mr);
 
         setJMenuBar(jMenuBar1);
 
@@ -109,17 +103,17 @@ public class OperacionesMenu extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+    private void MgjActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MgjActionPerformed
         FrmGestionJugadores frmgj = new FrmGestionJugadores(GJ);
         frmgj.setVisible(true);
         // TODO add your handling code here:
-    }//GEN-LAST:event_jMenuItem1ActionPerformed
+    }//GEN-LAST:event_MgjActionPerformed
 
-    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+    private void MgeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MgeActionPerformed
         FrmGestionEmpleados frmge = new FrmGestionEmpleados(GE);
         frmge.setVisible(true);
         // TODO add your handling code here:
-    }//GEN-LAST:event_jMenuItem2ActionPerformed
+    }//GEN-LAST:event_MgeActionPerformed
 
     /**
      * @param args the command line arguments
@@ -147,20 +141,18 @@ public class OperacionesMenu extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JMenu jMenu1;
-    private javax.swing.JMenu jMenu10;
-    private javax.swing.JMenu jMenu11;
-    private javax.swing.JMenu jMenu12;
-    private javax.swing.JMenu jMenu2;
-    private javax.swing.JMenu jMenu3;
-    private javax.swing.JMenu jMenu4;
-    private javax.swing.JMenu jMenu5;
-    private javax.swing.JMenu jMenu6;
-    private javax.swing.JMenu jMenu7;
-    private javax.swing.JMenu jMenu8;
-    private javax.swing.JMenu jMenu9;
+    private javax.swing.JMenu Mc;
+    private javax.swing.JMenu Me;
+    private javax.swing.JMenuItem Mge;
+    private javax.swing.JMenuItem Mgj;
+    private javax.swing.JMenu Mgr;
+    private javax.swing.JMenu Mj;
+    private javax.swing.JMenu Mopc;
+    private javax.swing.JMenu Mpp;
+    private javax.swing.JMenu Mr;
+    private javax.swing.JMenu Mrp;
+    private javax.swing.JMenu Msa;
+    private javax.swing.JMenu Msp;
     private javax.swing.JMenuBar jMenuBar1;
-    private javax.swing.JMenuItem jMenuItem1;
-    private javax.swing.JMenuItem jMenuItem2;
     // End of variables declaration//GEN-END:variables
 }
