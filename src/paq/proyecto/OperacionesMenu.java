@@ -11,7 +11,7 @@ package paq.proyecto;
 public class OperacionesMenu extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(OperacionesMenu.class.getName());
-
+    private GestionCancha gestionCancha = new GestionCancha();
     /**
      * Creates new form OperacionesMenu
      */
@@ -33,6 +33,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenuBar1 = new javax.swing.JMenuBar();
         jMenu1 = new javax.swing.JMenu();
         jMenu2 = new javax.swing.JMenu();
+        jMenuItem1 = new javax.swing.JMenuItem();
         jMenu3 = new javax.swing.JMenu();
         jMenu9 = new javax.swing.JMenu();
         jMenu8 = new javax.swing.JMenu();
@@ -52,6 +53,11 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenuBar1.add(jMenu1);
 
         jMenu2.setText("Canchas");
+
+        jMenuItem1.setText("Gestión de Canchas");
+        jMenuItem1.addActionListener(this::jMenuItem1ActionPerformed);
+        jMenu2.add(jMenuItem1);
+
         jMenuBar1.add(jMenu2);
 
         jMenu3.setText("Servicios y Paquetes");
@@ -96,6 +102,13 @@ public class OperacionesMenu extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+        // TODO add your handling code here:
+        FrmGestionCanchas frmgcancha = new FrmGestionCanchas(this.gestionCancha);
+        frmgcancha.setLocationRelativeTo(null);
+        frmgcancha.setVisible(true);
+    }//GEN-LAST:event_jMenuItem1ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -135,5 +148,6 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JMenu jMenu8;
     private javax.swing.JMenu jMenu9;
     private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JMenuItem jMenuItem1;
     // End of variables declaration//GEN-END:variables
 }
