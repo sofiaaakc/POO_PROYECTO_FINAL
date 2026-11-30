@@ -8,8 +8,8 @@ package paq.proyecto;
  *
  * @author aleja
  */
-public class Reserva 
-{
+public class Reserva {
+
     private static int contador = 1;
     private int numCorr;
     private Jugador jugadorTitular;
@@ -19,24 +19,24 @@ public class Reserva
     private String fecha;
     private String horaInicio;
     private int duracion;
-    
+
     private Jugador[] jugadoresParticipantes;
     private int cantParticipantes;
-    
+
     private Facturable[] items;
     private int cantItems;
-    
+
     private Incidencia[] incidencias;
     private int cantIncidencias;
-    
+
     private String estado;
     private String[] historialestados;
     private int cantEstados;
-    
+
     private double adelantopagado;
-    
+
     public Reserva(Jugador jugadorTitular, Cancha ccancha, Recepcionista recepcionRegistro,
-                   String fecha, String horaInicio, int duracion) {
+            String fecha, String horaInicio, int duracion) {
         this.numCorr = contador++;
         this.jugadorTitular = jugadorTitular;
         this.ccancha = ccancha;
@@ -44,23 +44,23 @@ public class Reserva
         this.fecha = fecha;
         this.horaInicio = horaInicio;
         this.duracion = duracion;
-        
+
         this.jugadoresParticipantes = new Jugador[22];
         this.cantParticipantes = 0;
-        
+
         this.items = new Facturable[15];
         this.cantItems = 0;
-        
+
         this.incidencias = new Incidencia[10];
         this.cantIncidencias = 0;
-        
+
         this.historialestados = new String[10];
         this.cantEstados = 0;
-        
+
         this.adelantopagado = 0.0;
         registrarCambioEstado("Pendiente");
     }
-    
+
     private void registrarCambioEstado(String nuevoEstado) {
         this.estado = nuevoEstado;
         if (cantEstados < historialestados.length) {
@@ -69,8 +69,12 @@ public class Reserva
         }
     }
 
-        public boolean agregarParticipante(Jugador j) {
-        if (j == null || cantParticipantes >= jugadoresParticipantes.length) {
+    private boolean estaCerradaOCancelada() {
+        return "Finalizada".equalsIgnoreCase(estado) || "Cancelada".equalsIgnoreCase(estado);
+    }
+
+    public boolean agregarParticipante(Jugador j) {
+        if (estaCerradaOCancelada() || j == null || cantParticipantes >= jugadoresParticipantes.length) {
             return false;
         }
         if (ccancha != null && ccancha.getCapMaxJugadores() > 0
@@ -82,22 +86,70 @@ public class Reserva
         return true;
     }
 
-    public void agregarItem(Facturable item) {
-        if (cantItems < items.length) {
-            items[cantItems] = item;
-            cantItems++;
+    public boolean agregarItem(Facturable item) {
+        if (estaCerradaOCancelada() || item == null || cantItems >= items.length) {
+            return false;
+        }
+
+        if (item instanceof ServicioAdicional) {
+            ServicioAdicional serv = (ServicioAdicional) item;
+            if (serv.getStockDispo() <= 0) {
+                return false;
+            }
+            serv.setStockDispo(serv.getStockDispo() - 1);
+        } else if (item instanceof PaquetePromocional) {
+            PaquetePromocional paq = (PaquetePromocional) item;
+            ServicioAdicional[] incluidos = paq.getServiIncluidos();
+            if (incluidos != null) {
+                for (int i = 0; i < incluidos.length; i++) {
+                    if (incluidos[i] != null && incluidos[i].getStockDispo() <= 0) {
+                        return false;
+                    }
+                }
+                for (int i = 0; i < incluidos.length; i++) {
+                    if (incluidos[i] != null) {
+                        incluidos[i].setStockDispo(incluidos[i].getStockDispo() - 1);
+                    }
+                }
+            }
+        }
+
+        items[cantItems] = item;
+        cantItems++;
+        return true;
+    }
+
+    private void reponerStockItems() {
+        for (int i = 0; i < cantItems; i++) {
+            Facturable item = items[i];
+            if (item instanceof ServicioAdicional) {
+                ServicioAdicional serv = (ServicioAdicional) item;
+                serv.setStockDispo(serv.getStockDispo() + 1);
+            } else if (item instanceof PaquetePromocional) {
+                PaquetePromocional paq = (PaquetePromocional) item;
+                ServicioAdicional[] incluidos = paq.getServiIncluidos();
+                if (incluidos != null) {
+                    for (int j = 0; j < incluidos.length; j++) {
+                        if (incluidos[j] != null) {
+                            incluidos[j].setStockDispo(incluidos[j].getStockDispo() + 1);
+                        }
+                    }
+                }
+            }
         }
     }
 
-    public void agregarIncidencia(Incidencia inc) {
-        if (cantIncidencias < incidencias.length) {
-            incidencias[cantIncidencias] = inc;
-            cantIncidencias++;
+    public boolean agregarIncidencia(Incidencia inc) {
+        if (estaCerradaOCancelada() || inc == null || cantIncidencias >= incidencias.length) {
+            return false;
         }
+        incidencias[cantIncidencias] = inc;
+        cantIncidencias++;
+        return true;
     }
 
     public boolean confirmarReserva(double montoadelanto) {
-        if (!"Pendiente".equals(estado)) {
+        if (estaCerradaOCancelada() || !"Pendiente".equals(estado)) {
             return false;
         }
         double montoBase = calcularcostoalquiler() + calculartotalitems();
@@ -111,27 +163,37 @@ public class Reserva
     }
 
     public void iniciarPartido(EncargadoCancha encargado) {
-        if (estado.equals("Confirmada")) {
+        if (!estaCerradaOCancelada() && "Confirmada".equals(estado)) {
             this.encargadoSupervision = encargado;
-            ccancha.setEstado("Ocupada");
+            if (ccancha != null) {
+                ccancha.setEstado("Ocupada");
+            }
             registrarCambioEstado("En Juego");
         }
     }
 
     public void cerrarPartido() {
-        if (estado.equals("En Juego")) {
-            ccancha.setEstado("Disponible");
-            jugadorTitular.aumentarreservasf(); 
+        if (!estaCerradaOCancelada() && "En Juego".equals(estado)) {
+            if (ccancha != null) {
+                ccancha.setEstado("Disponible");
+            }
+            if (jugadorTitular != null) {
+                jugadorTitular.aumentarreservasf();
+            }
             registrarCambioEstado("Finalizada");
         }
     }
 
     public double cancelarreserva(int horasanticipacion) {
-        if (estado.equals("En Juego")) {
+        if (estaCerradaOCancelada()) {
+            return -1;
+        }
+        if ("En Juego".equals(estado) && ccancha != null) {
             ccancha.setEstado("Disponible");
         }
+        reponerStockItems();
         registrarCambioEstado("Cancelada");
-        
+
         if (horasanticipacion >= 24) {
             double devuelto = adelantopagado;
             adelantopagado = 0.0;
@@ -142,16 +204,20 @@ public class Reserva
     }
 
     public double calcularcostoalquiler() {
-        
-        double costoBruto = ccancha.calcularTarifaBaseXHr()*duracion;
-        double descuento = jugadorTitular.Calculardsct(duracion);
-        return costoBruto - descuento;
+        if (ccancha == null) {
+            return 0.0;
+        }
+        double costoBruto = ccancha.calcularTarifaBaseXHr() * duracion;
+        double descuento = (jugadorTitular != null) ? jugadorTitular.Calculardsct(duracion) : 0.0;
+        return Math.max(0.0, costoBruto - descuento);
     }
 
     public double calculartotalitems() {
         double suma = 0.0;
         for (int i = 0; i < cantItems; i++) {
-            suma += items[i].calcularMonto();
+            if (items[i] != null) {
+                suma += items[i].calcularMonto();
+            }
         }
         return suma;
     }
@@ -159,15 +225,17 @@ public class Reserva
     public double calculartotalincidencias() {
         double suma = 0.0;
         for (int i = 0; i < cantIncidencias; i++) {
-            suma += incidencias[i].getMontoCargo();
+            if (incidencias[i] != null) {
+                suma += incidencias[i].getMontoCargo();
+            }
         }
         return suma;
     }
-    
+
     public double calcularMontoServicios() {
         double suma = 0.0;
         for (int i = 0; i < cantItems; i++) {
-            if (items[i] instanceof ServicioAdicional) {
+            if (items[i] != null && items[i] instanceof ServicioAdicional) {
                 suma += items[i].calcularMonto();
             }
         }
@@ -177,19 +245,21 @@ public class Reserva
     public double calcularMontoPaquetes() {
         double suma = 0.0;
         for (int i = 0; i < cantItems; i++) {
-            if (items[i] instanceof PaquetePromocional) {
+            if (items[i] != null && items[i] instanceof PaquetePromocional) {
                 suma += items[i].calcularMonto();
             }
         }
         return suma;
     }
-    
+
     public Jugador getJugadorTitular() {
         return jugadorTitular;
     }
 
     public void setJugadorTitular(Jugador jugadorTitular) {
-        this.jugadorTitular = jugadorTitular;
+        if (!estaCerradaOCancelada()) {
+            this.jugadorTitular = jugadorTitular;
+        }
     }
 
     public Cancha getCcancha() {
@@ -197,7 +267,9 @@ public class Reserva
     }
 
     public void setCcancha(Cancha ccancha) {
-        this.ccancha = ccancha;
+        if (!estaCerradaOCancelada()) {
+            this.ccancha = ccancha;
+        }
     }
 
     public String getFecha() {
@@ -205,7 +277,9 @@ public class Reserva
     }
 
     public void setFecha(String fecha) {
-        this.fecha = fecha;
+        if (!estaCerradaOCancelada()) {
+            this.fecha = fecha;
+        }
     }
 
     public String getHoraInicio() {
@@ -213,7 +287,9 @@ public class Reserva
     }
 
     public void setHoraInicio(String horaInicio) {
-        this.horaInicio = horaInicio;
+        if (!estaCerradaOCancelada()) {
+            this.horaInicio = horaInicio;
+        }
     }
 
     public int getDuracion() {
@@ -221,7 +297,9 @@ public class Reserva
     }
 
     public void setDuracion(int duracion) {
-        this.duracion = duracion;
+        if (!estaCerradaOCancelada()) {
+            this.duracion = duracion;
+        }
     }
 
     public double getAdelantopagado() {
@@ -229,7 +307,9 @@ public class Reserva
     }
 
     public void setAdelantopagado(double adelantopagado) {
-        this.adelantopagado = adelantopagado;
+        if (!estaCerradaOCancelada()) {
+            this.adelantopagado = adelantopagado;
+        }
     }
 
     public int getNumCorr() {

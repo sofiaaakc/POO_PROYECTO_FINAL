@@ -37,103 +37,134 @@ public class FrmReportes extends javax.swing.JFrame {
     }
 
     private void CargarOcupacion() {
-        prepararModelo(new String[]{"Cancha", "Fecha", "Hora Inicio", "Duración (h)", "Estado"});
-        Reserva[] arreglo = GR.getReservas();
-        String[] datos = new String[5];
-
-        for (int i = 0; i < GR.getConta(); i++) {
-            Reserva r = arreglo[i];
-            if (r != null && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
-                int cod = (r.getCcancha() != null) ? r.getCcancha().getCodigo() : 0;
-                datos[0] = String.valueOf(cod);
-                datos[1] = r.getFecha();
-                datos[2] = r.getHoraInicio();
-                datos[3] = String.valueOf(r.getDuracion());
-                datos[4] = r.getEstado();
-                modelo.addRow(datos);
-            }
-        }
-    }
-
-    private void CargarProductividad() {
-        prepararModelo(new String[]{"N° Reserva", "Recepcionista", "Encargado", "Estado"});
-        Reserva[] arreglo = GR.getReservas();
-        String[] datos = new String[4];
-
-        for (int i = 0; i < GR.getConta(); i++) {
-            Reserva r = arreglo[i];
-            if (r != null) {
-                String recep = (r.getRecepcionRegistro() != null) ? r.getRecepcionRegistro().getNom() : "Sin asignar";
-                String enc = (r.getEncargadoSupervision() != null) ? r.getEncargadoSupervision().getNom() : "Sin asignar";
-                datos[0] = String.valueOf(r.getNumCorr());
-                datos[1] = recep;
-                datos[2] = enc;
-                datos[3] = r.getEstado();
-                modelo.addRow(datos);
-            }
-        }
-    }
-
-    private void CargarTopJugadores() {
-        prepararModelo(new String[]{"DNI", "Jugador", "Reservas Finalizadas"});
+        prepararModelo(new String[]{"Cancha", "Horas Reservadas", "% Ocupación (15h/día)"});
         Reserva[] arreglo = GR.getReservas();
         int cant = GR.getConta();
 
-        Jugador[] unicos = new Jugador[cant];
-        int cantUnicos = 0;
+        Cancha[] canchas = new Cancha[cant];
+        int[] horasCancha = new int[cant];
+        int totalCanchas = 0;
+
         for (int i = 0; i < cant; i++) {
-            Jugador j = (arreglo[i] != null) ? arreglo[i].getJugadorTitular() : null;
-            if (j != null && j.getReserF() > 0) {
-                boolean existe = false;
-                for (int k = 0; k < cantUnicos; k++) {
-                    if (unicos[k].getDni() == j.getDni()) {
-                        existe = true;
+            Reserva r = arreglo[i];
+            if (r != null && r.getCcancha() != null && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
+                int pos = -1;
+                for (int k = 0; k < totalCanchas; k++) {
+                    if (canchas[k].getCodigo() == r.getCcancha().getCodigo()) {
+                        pos = k;
                         break;
                     }
                 }
-                if (!existe) {
-                    unicos[cantUnicos++] = j;
+                if (pos == -1) {
+                    canchas[totalCanchas] = r.getCcancha();
+                    horasCancha[totalCanchas] = r.getDuracion();
+                    totalCanchas++;
+                } else {
+                    horasCancha[pos] += r.getDuracion();
                 }
             }
         }
 
-        for (int i = 0; i < cantUnicos - 1; i++) {
-            for (int k = 0; k < cantUnicos - 1 - i; k++) {
-                if (unicos[k].getReserF() < unicos[k + 1].getReserF()) {
-                    Jugador aux = unicos[k];
-                    unicos[k] = unicos[k + 1];
-                    unicos[k + 1] = aux;
+        int totalHoras = 0;
+        for (int i = 0; i < totalCanchas; i++) {
+            double porcentaje = (horasCancha[i] / 15.0) * 100.0; // 08:00 a 23:00 = 15h
+            totalHoras += horasCancha[i];
+            modelo.addRow(new String[]{
+                canchas[i].getCodigo() + " - " + canchas[i].getNombre(),
+                String.valueOf(horasCancha[i]),
+                String.format("%.1f%%", porcentaje)
+            });
+        }
+        modelo.addRow(new String[]{"TOTAL", String.valueOf(totalHoras), "-"});
+    }
+
+    private void CargarProductividad() {
+        prepararModelo(new String[]{"DNI", "Empleado", "Rol", "Reservas Registradas / Partidos Supervisados"});
+        Reserva[] arreglo = GR.getReservas();
+        int cant = GR.getConta();
+
+        Empleado[] emps = new Empleado[cant * 2];
+        int[] conteo = new int[cant * 2];
+        int totalEmps = 0;
+
+        for (int i = 0; i < cant; i++) {
+            Reserva r = arreglo[i];
+            if (r != null) {
+                if (r.getRecepcionRegistro() != null) {
+                    totalEmps = acumularEmpleado(emps, conteo, totalEmps, r.getRecepcionRegistro());
+                }
+                if (r.getEncargadoSupervision() != null) {
+                    totalEmps = acumularEmpleado(emps, conteo, totalEmps, r.getEncargadoSupervision());
                 }
             }
         }
 
-        String[] datos = new String[3];
-        for (int i = 0; i < cantUnicos; i++) {
-            datos[0] = String.valueOf(unicos[i].getDni());
-            datos[1] = unicos[i].getNom() + " " + unicos[i].getApell();
-            datos[2] = String.valueOf(unicos[i].getReserF());
-            modelo.addRow(datos);
+        int totalOperaciones = 0;
+        for (int i = 0; i < totalEmps; i++) {
+            totalOperaciones += conteo[i];
+            modelo.addRow(new String[]{
+                String.valueOf(emps[i].getDni()),
+                emps[i].getNom() + " " + emps[i].getApell(),
+                emps[i].getRol(),
+                String.valueOf(conteo[i])
+            });
         }
+        modelo.addRow(new String[]{"-", "TOTAL OPERACIONES", "-", String.valueOf(totalOperaciones)});
+    }
+
+    private int acumularEmpleado(Empleado[] emps, int[] conteo, int totalEmps, Empleado e) {
+        for (int k = 0; k < totalEmps; k++) {
+            if (emps[k].getDni() == e.getDni()) {
+                conteo[k]++;
+                return totalEmps;
+            }
+        }
+        emps[totalEmps] = e;
+        conteo[totalEmps] = 1;
+        return totalEmps + 1;
     }
 
     private void CargarIngresos() {
-        prepararModelo(new String[]{"N° Comp.", "Tipo", "Canchas", "Servicios", "Paquetes", "Total"});
+        prepararModelo(new String[]{"N° Comp.", "Tipo", "Canchas", "Servicios", "Paquetes", "Total (c/IGV)"});
         ComprobantePago[] comps = GR.getComprobantes();
-        String[] datos = new String[6];
+
+        double sumCanchas = 0;
+        double sumServicios = 0;
+        double sumPaquetes = 0;
+        double sumTotal = 0;
 
         for (int i = 0; i < GR.getContaCompro(); i++) {
             ComprobantePago c = comps[i];
             if (c != null && c.getReserva() != null) {
                 Reserva r = c.getReserva();
-                datos[0] = String.valueOf(c.getNumcorrelativo());
-                datos[1] = c.getTipocompro();
-                datos[2] = String.valueOf(r.calcularcostoalquiler());
-                datos[3] = String.valueOf(r.calcularMontoServicios());
-                datos[4] = String.valueOf(r.calcularMontoPaquetes());
-                datos[5] = String.valueOf(c.getTotal());
-                modelo.addRow(datos);
+                double mCancha = r.calcularcostoalquiler();
+                double mServ = r.calcularMontoServicios();
+                double mPaq = r.calcularMontoPaquetes();
+                double mTot = c.getTotal();
+
+                sumCanchas += mCancha;
+                sumServicios += mServ;
+                sumPaquetes += mPaq;
+                sumTotal += mTot;
+
+                modelo.addRow(new String[]{
+                    String.valueOf(c.getNumcorrelativo()),
+                    c.getTipocompro(),
+                    String.format("%.2f", mCancha),
+                    String.format("%.2f", mServ),
+                    String.format("%.2f", mPaq),
+                    String.format("%.2f", mTot)
+                });
             }
         }
+        modelo.addRow(new String[]{
+            "-",
+            "TOTALES",
+            String.format("%.2f", sumCanchas),
+            String.format("%.2f", sumServicios),
+            String.format("%.2f", sumPaquetes),
+            String.format("%.2f", sumTotal)
+        });
     }
 
     /**

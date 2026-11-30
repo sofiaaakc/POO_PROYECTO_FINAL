@@ -65,16 +65,22 @@
             <Property name="text" type="java.lang.String" value="Reservas y Partidos"/>
           </Properties>
           <SubComponents>
-            <Menu class="javax.swing.JMenu" name="Mgr">
+            <MenuItem class="javax.swing.JMenuItem" name="jMenuItem1">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Gesti&#xf3;n de Reservas"/>
+                <Property name="text" type="java.lang.String" value="Gestion de Reservas"/>
               </Properties>
-            </Menu>
-            <Menu class="javax.swing.JMenu" name="Mopc">
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jMenuItem1ActionPerformed"/>
+              </Events>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="jMenuItem2">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Operaci&#xf3;n de partido y comprobante"/>
+                <Property name="text" type="java.lang.String" value="Operacion Partido y Cobro"/>
               </Properties>
-            </Menu>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jMenuItem2ActionPerformed"/>
+              </Events>
+            </MenuItem>
           </SubComponents>
         </Menu>
         <Menu class="javax.swing.JMenu" name="Me">

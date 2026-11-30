@@ -26,15 +26,16 @@ public class GestionReservas {
         if (horaTexto == null || !horaTexto.contains(":")) {
             return -1;
         }
-        try {
-            String[] partes = horaTexto.trim().split(":");
-            return Integer.parseInt(partes[0]);
-        } catch (NumberFormatException ex) {
+        String parteHora = horaTexto.trim().split(":")[0].trim();
+        if (!esEnteroPositivo(parteHora)) {
             return -1;
         }
+        return Integer.parseInt(parteHora);
     }
 
     public boolean Validardispo(Cancha c, String fecha, String horainicio, int duracion) {
+        
+
         if (c == null || "En Mantenimiento".equalsIgnoreCase(c.getEstado())) {
             return false;
         }
@@ -113,9 +114,9 @@ public class GestionReservas {
         for (int i = 0; i < conta; i++) {
             Reserva r = Reservas[i];
             if (r != null && r.getNumCorr() == numCorr
-                    && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
-                r.agregarIncidencia(inc);
-                return true;
+                    && !"Cancelada".equalsIgnoreCase(r.getEstado())
+                    && !"Finalizada".equalsIgnoreCase(r.getEstado())) {
+                return r.agregarIncidencia(inc);
             }
         }
         return false;
@@ -235,6 +236,69 @@ public class GestionReservas {
         return texto;
     }
 
+    private boolean esEnteroPositivo(String texto) {
+        if (texto == null) {
+            return false;
+        }
+        String t = texto.trim();
+        if (t.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
+    public String motivoRechazoReserva(Cancha c, String fecha, String horainicio, int duracion) {
+        if (c == null) {
+            return "Debe seleccionar una cancha válida.";
+        }
+        if ("En Mantenimiento".equalsIgnoreCase(c.getEstado())) {
+            return "La cancha " + c.getNombre() + " está En Mantenimiento y no puede reservarse.";
+        }
+        if ("Ocupada".equalsIgnoreCase(c.getEstado())) {
+            return "La cancha " + c.getNombre() + " se encuentra Ocupada en este momento.";
+        }
+        if (fecha == null || fecha.trim().isEmpty()) {
+            return "Debe indicar una fecha para la reserva.";
+        }
+        if (duracion < 1 || duracion > 3) {
+            return "La duración de la reserva debe ser de 1 a 3 horas.";
+        }
+
+        int inicioNuevo = parsearHora(horainicio);
+        if (inicioNuevo < 0) {
+            return "Formato de hora inválido. Use HH:mm (ejemplo: 18:00).";
+        }
+        if (inicioNuevo < 8 || inicioNuevo > 23 || (inicioNuevo + duracion) > 24) {
+            return "El horario de atención es de 08:00 a 23:00 (sin exceder las 24:00).";
+        }
+
+        int finNuevo = inicioNuevo + duracion;
+        for (int i = 0; i < conta; i++) {
+            Reserva r = Reservas[i];
+            if (r != null && r.getCcancha() != null
+                    && r.getCcancha().getCodigo() == c.getCodigo()
+                    && fecha.equals(r.getFecha())
+                    && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
+
+                int inicioExistente = parsearHora(r.getHoraInicio());
+                int finExistente = inicioExistente + r.getDuracion();
+
+                if ((inicioNuevo < finExistente) && (finNuevo > inicioExistente)) {
+                    return "La cancha " + c.getNombre() + " ya está reservada de "
+                            + inicioExistente + ":00 a " + finExistente + ":00.";
+                }
+            }
+        }
+        return "";
+    }
+    
     public String reporteingresos() {
         double totalCanchas = 0.0;
         double totalServicios = 0.0;

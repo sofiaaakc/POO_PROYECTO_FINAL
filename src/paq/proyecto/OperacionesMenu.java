@@ -41,21 +41,27 @@ public class OperacionesMenu extends javax.swing.JFrame {
         Mrp.setVisible(false);
         Me.setVisible(false);
         Mr.setVisible(false);
+        jMenuItem1.setVisible(false);
+        jMenuItem2.setVisible(false);
 
         if ("Administrador".equals(rol)) {
             Mj.setVisible(true);
             Mc.setVisible(true);
             Msp.setVisible(true);
             Mrp.setVisible(true);
+            jMenuItem1.setVisible(true);
+            jMenuItem2.setVisible(true);
             Me.setVisible(true);
             Mr.setVisible(true);
         } else if ("Recepcionista".equals(rol)) {
             Mj.setVisible(true);
             Msp.setVisible(true);
             Mrp.setVisible(true);
+            jMenuItem1.setVisible(true);
+            jMenuItem2.setVisible(true); // Para confirmar adelanto y agregar ítems
         } else if ("EncargadoCancha".equals(rol)) {
-            Mc.setVisible(true);
             Mrp.setVisible(true);
+            jMenuItem2.setVisible(true); // Solo Operación de partido y cobro
         }
     }
     /**
@@ -83,8 +89,8 @@ public class OperacionesMenu extends javax.swing.JFrame {
         Msa = new javax.swing.JMenuItem();
         Mpp = new javax.swing.JMenuItem();
         Mrp = new javax.swing.JMenu();
-        Mgr = new javax.swing.JMenu();
-        Mopc = new javax.swing.JMenu();
+        jMenuItem1 = new javax.swing.JMenuItem();
+        jMenuItem2 = new javax.swing.JMenuItem();
         Me = new javax.swing.JMenu();
         Mge = new javax.swing.JMenuItem();
         Mr = new javax.swing.JMenu();
@@ -168,11 +174,13 @@ public class OperacionesMenu extends javax.swing.JFrame {
 
         Mrp.setText("Reservas y Partidos");
 
-        Mgr.setText("Gestión de Reservas");
-        Mrp.add(Mgr);
+        jMenuItem1.setText("Gestion de Reservas");
+        jMenuItem1.addActionListener(this::jMenuItem1ActionPerformed);
+        Mrp.add(jMenuItem1);
 
-        Mopc.setText("Operación de partido y comprobante");
-        Mrp.add(Mopc);
+        jMenuItem2.setText("Operacion Partido y Cobro");
+        jMenuItem2.addActionListener(this::jMenuItem2ActionPerformed);
+        Mrp.add(jMenuItem2);
 
         jMenuBar1.add(Mrp);
 
@@ -301,6 +309,20 @@ public class OperacionesMenu extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_MrepoActionPerformed
 
+    private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
+        FmOperacionPartidoyCobro frmopc = new FmOperacionPartidoyCobro(this.GR, this.GE, this.GJ, this.GA);
+        frmopc.setLocationRelativeTo(null);
+        frmopc.setVisible(true);
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenuItem2ActionPerformed
+
+    private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+        FmGestiónReserva frmgr = new FmGestiónReserva(this.GR, this.GC, this.GJ, this.GE);
+        frmgr.setLocationRelativeTo(null);
+        frmgr.setVisible(true);
+     // TODO add your handling code here:
+    }//GEN-LAST:event_jMenuItem1ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -334,9 +356,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JMenuItem Mgc;
     private javax.swing.JMenuItem Mge;
     private javax.swing.JMenuItem Mgj;
-    private javax.swing.JMenu Mgr;
     private javax.swing.JMenu Mj;
-    private javax.swing.JMenu Mopc;
     private javax.swing.JMenuItem Mpp;
     private javax.swing.JMenu Mr;
     private javax.swing.JMenuItem Mrepo;
@@ -348,6 +368,8 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JMenuItem jMenuItem1;
+    private javax.swing.JMenuItem jMenuItem2;
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }
