@@ -69,11 +69,17 @@ public class Reserva
         }
     }
 
-    public void agregarParticipante(Jugador j) {
-        if (cantParticipantes < jugadoresParticipantes.length) {
-            jugadoresParticipantes[cantParticipantes] = j;
-            cantParticipantes++;
+        public boolean agregarParticipante(Jugador j) {
+        if (j == null || cantParticipantes >= jugadoresParticipantes.length) {
+            return false;
         }
+        if (ccancha != null && ccancha.getCapMaxJugadores() > 0
+                && cantParticipantes >= ccancha.getCapMaxJugadores()) {
+            return false;
+        }
+        jugadoresParticipantes[cantParticipantes] = j;
+        cantParticipantes++;
+        return true;
     }
 
     public void agregarItem(Facturable item) {
@@ -90,11 +96,18 @@ public class Reserva
         }
     }
 
-    public void confirmarReserva(double montoadelanto) {
-        if (estado.equals("Pendiente")) {
-            this.adelantopagado = montoadelanto;
-            registrarCambioEstado("Confirmada");
+    public boolean confirmarReserva(double montoadelanto) {
+        if (!"Pendiente".equals(estado)) {
+            return false;
         }
+        double montoBase = calcularcostoalquiler() + calculartotalitems();
+        double adelantoMinimo = montoBase * 0.5;
+        if (montoadelanto < adelantoMinimo) {
+            return false;
+        }
+        this.adelantopagado = montoadelanto;
+        registrarCambioEstado("Confirmada");
+        return true;
     }
 
     public void iniciarPartido(EncargadoCancha encargado) {
@@ -150,6 +163,27 @@ public class Reserva
         }
         return suma;
     }
+    
+    public double calcularMontoServicios() {
+        double suma = 0.0;
+        for (int i = 0; i < cantItems; i++) {
+            if (items[i] instanceof ServicioAdicional) {
+                suma += items[i].calcularMonto();
+            }
+        }
+        return suma;
+    }
+
+    public double calcularMontoPaquetes() {
+        double suma = 0.0;
+        for (int i = 0; i < cantItems; i++) {
+            if (items[i] instanceof PaquetePromocional) {
+                suma += items[i].calcularMonto();
+            }
+        }
+        return suma;
+    }
+    
     public Jugador getJugadorTitular() {
         return jugadorTitular;
     }
