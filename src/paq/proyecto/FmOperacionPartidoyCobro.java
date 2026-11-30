@@ -19,12 +19,19 @@ public class FmOperacionPartidoyCobro extends javax.swing.JFrame {
      */
     public FmOperacionPartidoyCobro() {
         initComponents();
+       this.GR = new GestionReservas();
+
+    modelo = new DefaultTableModel();
+    modelo.addColumn("jugadorTitular");
+    modelo.addColumn("cancha");
+    modelo.addColumn("recepcionRegistro");
+    modelo.addColumn("horaInicio");
+    modelo.addColumn("duracion");
+
+    jTable1.setModel(modelo);
+    CargarTablas();  
         
-        
-        
-        
-        
-        
+          
     }
 
     /**
