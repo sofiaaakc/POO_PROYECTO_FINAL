@@ -9,7 +9,7 @@ import javax.swing.table.DefaultTableModel;
 
 /**
  *
- * @author aleja
+ * @author aleja APOLO APOLO APOLO
  */
 public class FrmPaquetesPromocionales extends javax.swing.JFrame {
     

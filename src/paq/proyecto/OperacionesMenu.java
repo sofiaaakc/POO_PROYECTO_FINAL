@@ -20,9 +20,44 @@ public class OperacionesMenu extends javax.swing.JFrame {
      */
     public OperacionesMenu() {
         initComponents();
+        configurarLoginInicial();
         this.GA = new GestionServiciosAdic();
     }
 
+    private void configurarLoginInicial() {
+        if (GE.getConta() == 0) {
+            GE.IngresarEmpleado(new Administrador("admin", "1234", 11111111, "Admin", "Sistema"));
+        }
+
+        jMenuBar1.setVisible(false);
+        Bcerrarsesion.setVisible(false);
+        jPanel1.setVisible(true);
+    }
+    
+    private void aplicarPermisos(String rol) {
+        Mj.setVisible(false);
+        Mc.setVisible(false);
+        Msp.setVisible(false);
+        Mrp.setVisible(false);
+        Me.setVisible(false);
+        Mr.setVisible(false);
+
+        if ("Administrador".equals(rol)) {
+            Mj.setVisible(true);
+            Mc.setVisible(true);
+            Msp.setVisible(true);
+            Mrp.setVisible(true);
+            Me.setVisible(true);
+            Mr.setVisible(true);
+        } else if ("Recepcionista".equals(rol)) {
+            Mj.setVisible(true);
+            Msp.setVisible(true);
+            Mrp.setVisible(true);
+        } else if ("EncargadoCancha".equals(rol)) {
+            Mc.setVisible(true);
+            Mrp.setVisible(true);
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -32,6 +67,13 @@ public class OperacionesMenu extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
+        Tusuario = new javax.swing.JTextField();
+        Tcontraseña = new javax.swing.JTextField();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        Bingresar = new javax.swing.JButton();
+        Bcerrarsesion = new javax.swing.JButton();
         jMenuBar1 = new javax.swing.JMenuBar();
         Mj = new javax.swing.JMenu();
         Mgj = new javax.swing.JMenuItem();
@@ -48,6 +90,51 @@ public class OperacionesMenu extends javax.swing.JFrame {
         Mr = new javax.swing.JMenu();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Usuario");
+
+        jLabel2.setText("Contraseña");
+
+        Bingresar.setText("Ingresar");
+        Bingresar.addActionListener(this::BingresarActionPerformed);
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(60, 60, 60)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(Tusuario, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Tcontraseña, javax.swing.GroupLayout.PREFERRED_SIZE, 177, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 233, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(Bingresar)
+                .addGap(42, 42, 42))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(33, 33, 33)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(Tusuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(34, 34, 34)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(Tcontraseña, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(29, 29, 29)
+                .addComponent(Bingresar)
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
+
+        Bcerrarsesion.setText("Cerrar sesion");
+        Bcerrarsesion.addActionListener(this::BcerrarsesionActionPerformed);
 
         Mj.setText("Jugadores");
 
@@ -105,11 +192,23 @@ public class OperacionesMenu extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 812, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(696, Short.MAX_VALUE)
+                .addComponent(Bcerrarsesion)
+                .addGap(18, 18, 18))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(54, 54, 54)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 277, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 56, Short.MAX_VALUE)
+                .addComponent(Bcerrarsesion, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
 
         pack();
@@ -151,6 +250,38 @@ public class OperacionesMenu extends javax.swing.JFrame {
         
         
     }//GEN-LAST:event_MppActionPerformed
+    private void BingresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BingresarActionPerformed
+        String user = Tusuario.getText().trim();
+        String pass = Tcontraseña.getText().trim();
+
+        Empleado encontrado = null;
+        Empleado[] lista = GE.getLista();
+        for (int i = 0; i < GE.getConta(); i++) {
+            if (lista[i].getUsuario().equals(user) && lista[i].getContraseña().equals(pass)) {
+                encontrado = lista[i];
+                break;
+            }
+        }
+
+        if (encontrado != null) {
+            jPanel1.setVisible(false);
+            jMenuBar1.setVisible(true);
+            Bcerrarsesion.setVisible(true);
+            aplicarPermisos(encontrado.getRol());
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.");
+        }
+        // TODO add your handling code here:
+    }//GEN-LAST:event_BingresarActionPerformed
+
+    private void BcerrarsesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BcerrarsesionActionPerformed
+        jMenuBar1.setVisible(false);
+        Bcerrarsesion.setVisible(false);
+        Tusuario.setText("");
+        Tcontraseña.setText("");
+        jPanel1.setVisible(true);
+        // TODO add your handling code here:
+    }//GEN-LAST:event_BcerrarsesionActionPerformed
 
     /**
      * @param args the command line arguments
@@ -178,6 +309,8 @@ public class OperacionesMenu extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton Bcerrarsesion;
+    private javax.swing.JButton Bingresar;
     private javax.swing.JMenu Mc;
     private javax.swing.JMenu Me;
     private javax.swing.JMenuItem Mgc;
@@ -191,6 +324,11 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JMenu Mrp;
     private javax.swing.JMenuItem Msa;
     private javax.swing.JMenu Msp;
+    private javax.swing.JTextField Tcontraseña;
+    private javax.swing.JTextField Tusuario;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JMenuBar jMenuBar1;
+    private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 }
