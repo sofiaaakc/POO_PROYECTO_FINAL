@@ -66,6 +66,39 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
             }
         }
     }
+    private boolean esEnteroValido(String texto) {
+        String t = texto.trim();
+        if (t.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < t.length(); i++) {
+            if (!Character.isDigit(t.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean esDecimalValido(String texto) {
+        String t = texto.trim();
+        if (t.isEmpty() || t.equals(".")) {
+            return false;
+        }
+        int puntos = 0;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c == '.') {
+                puntos++;
+                if (puntos > 1) {
+                    return false;
+                }
+            } else if (!Character.isDigit(c)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -273,6 +306,36 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
             return;
         }
 
+        if (!esEnteroValido(this.jTextFieldCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.jTextFieldHorario.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese una hora entera válida (entre 8 y 23).",
+                "Horario inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esDecimalValido(this.jTextFieldTarifa.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese una tarifa numérica válida.",
+                "Tarifa inválida",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         int codigo = Integer.parseInt(this.jTextFieldCodigo.getText().trim());
         String nombre = this.jTextFieldNombre.getText().trim();
         String tipo = this.jComboBoxTipo.getSelectedItem().toString();
@@ -319,7 +382,17 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
             nueva = new Futbol11(codigo, horario, tarifa, nombre, estado);
         }
 
-        gestionCancha.Ingresar(nueva);
+        boolean ok = gestionCancha.Ingresar(nueva);
+        if (!ok) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No se pudo registrar la cancha (capacidad máxima alcanzada).",
+                "Error al registrar",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         cargarTabla();
     }//GEN-LAST:event_jBotonRegistrarActionPerformed
 
@@ -336,9 +409,7 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
     }//GEN-LAST:event_jBotonActualizarActionPerformed
 
     private void jBotonBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBotonBuscarActionPerformed
-        
-    if (this.jTextFieldCodigo.getText().trim().isEmpty()) 
-    {
+        if (this.jTextFieldCodigo.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(
                 this,
                 "Ingrese el código de la cancha que desea buscar.",
@@ -346,7 +417,17 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
                 JOptionPane.WARNING_MESSAGE
             );
             return;
-    }
+        }
+
+        if (!esEnteroValido(this.jTextFieldCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
         int codigo = Integer.parseInt(this.jTextFieldCodigo.getText().trim());
         Cancha c = gestionCancha.buscarCanchaCodigo(codigo);
@@ -382,8 +463,39 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
             return;
         }
 
+        if (!esEnteroValido(this.jTextFieldCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.jTextFieldHorario.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese una hora entera válida (entre 8 y 23).",
+                "Horario inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esDecimalValido(this.jTextFieldTarifa.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese una tarifa numérica válida.",
+                "Tarifa inválida",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         int codigo = Integer.parseInt(this.jTextFieldCodigo.getText().trim());
         String nombre = this.jTextFieldNombre.getText().trim();
+        String tipo = this.jComboBoxTipo.getSelectedItem().toString();
         int horario = Integer.parseInt(this.jTextFieldHorario.getText().trim());
         float tarifa = Float.parseFloat(this.jTextFieldTarifa.getText().trim());
         String estado = this.jComboBoxEstado.getSelectedItem().toString();
@@ -418,16 +530,27 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
             return;
         }
 
-        gestionCancha.Modificar(codigo, nombre, tarifa, estado, horario);
+        gestionCancha.ModificarConTipo(codigo, nombre, tipo, tarifa, estado, horario);
         cargarTabla();
     }//GEN-LAST:event_jBotonModificarActionPerformed
 
     private void jBotonEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBotonEliminarActionPerformed
+                                                     
         if (this.jTextFieldCodigo.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(
                 this,
                 "Ingrese el código de la cancha que desea eliminar.",
                 "Campo vacío",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.jTextFieldCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
                 JOptionPane.WARNING_MESSAGE
             );
             return;

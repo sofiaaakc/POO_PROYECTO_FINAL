@@ -55,6 +55,38 @@ public class FrmServiciosAdicionales extends javax.swing.JFrame {
         }
     }
     
+    private boolean esEnteroValido(String texto) {
+        String t = texto.trim();
+        if (t.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < t.length(); i++) {
+            if (!Character.isDigit(t.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean esDecimalValido(String texto) {
+        String t = texto.trim();
+        if (t.isEmpty() || t.equals(".")) {
+            return false;
+        }
+        int puntos = 0;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (c == '.') {
+                puntos++;
+                if (puntos > 1) {
+                    return false;
+                }
+            } else if (!Character.isDigit(c)) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -219,6 +251,36 @@ public class FrmServiciosAdicionales extends javax.swing.JFrame {
             return;
         }
 
+        if (!esEnteroValido(this.TFCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esDecimalValido(this.TFPrecio.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un precio unitario numérico válido.",
+                "Precio inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.TFStock.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un stock numérico entero válido.",
+                "Stock inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         int codigo = Integer.parseInt(this.TFCodigo.getText().trim());
         String nombre = this.TFNombre.getText().trim();
         float precio = Float.parseFloat(this.TFPrecio.getText().trim());
@@ -255,7 +317,16 @@ public class FrmServiciosAdicionales extends javax.swing.JFrame {
         }
 
         ServicioAdicional nuevo = new ServicioAdicional(codigo, nombre, precio, stock);
-        gestionServicios.IngresarServicio(nuevo);
+        boolean ok = gestionServicios.IngresarServicio(nuevo);
+        if (!ok) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No se pudo registrar el servicio (capacidad máxima alcanzada).",
+                "Error al registrar",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
         cargarTabla();
     }//GEN-LAST:event_BRegistrarActionPerformed
 
@@ -268,6 +339,36 @@ public class FrmServiciosAdicionales extends javax.swing.JFrame {
                 this,
                 "Complete todos los campos obligatorios (código, nombre, precio y stock).",
                 "Campos incompletos",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.TFCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esDecimalValido(this.TFPrecio.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un precio unitario numérico válido.",
+                "Precio inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.TFStock.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un stock numérico entero válido.",
+                "Stock inválido",
                 JOptionPane.WARNING_MESSAGE
             );
             return;
@@ -323,6 +424,16 @@ public class FrmServiciosAdicionales extends javax.swing.JFrame {
             return;
         }
 
+        if (!esEnteroValido(this.TFCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         int codigo = Integer.parseInt(this.TFCodigo.getText().trim());
         ServicioAdicional s = gestionServicios.buscarServicioPorCodigo(codigo);
 
@@ -346,6 +457,16 @@ public class FrmServiciosAdicionales extends javax.swing.JFrame {
                 this,
                 "Ingrese el código del servicio que desea eliminar.",
                 "Campo vacío",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.TFCodigo.getText())) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un código numérico entero válido.",
+                "Código inválido",
                 JOptionPane.WARNING_MESSAGE
             );
             return;

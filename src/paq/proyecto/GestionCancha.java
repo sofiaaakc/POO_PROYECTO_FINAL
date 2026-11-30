@@ -114,6 +114,25 @@ public class GestionCancha
         conta = conta - 1;
         return true;
     }
+    
+    public boolean ModificarConTipo(int codigo, String nombreNuevo, String tipoNuevo, float tarifabaseNueva, String estadoNuevo, int horarioNuevo) {
+        int pos = BuscarPosPorCodigo(codigo);
+        if (pos == -1) {
+            return false;
+        }
+
+        Cancha canchaNueva;
+        if (tipoNuevo.equals("Futbol 5")) {
+            canchaNueva = new Futbol5(codigo, horarioNuevo, tarifabaseNueva, nombreNuevo, estadoNuevo);
+        } else if (tipoNuevo.equals("Futbol 7")) {
+            canchaNueva = new Futbol7(codigo, horarioNuevo, tarifabaseNueva, nombreNuevo, estadoNuevo);
+        } else {
+            canchaNueva = new Futbol11(codigo, horarioNuevo, tarifabaseNueva, nombreNuevo, estadoNuevo);
+        }
+
+        arreglo[pos] = canchaNueva;
+        return true;
+    }
 
     
 }

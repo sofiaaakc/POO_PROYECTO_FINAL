@@ -11,7 +11,7 @@ package paq.proyecto;
 public class OperacionesMenu extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(OperacionesMenu.class.getName());
-    private GestionCancha gestionCancha = new GestionCancha();
+    private GestionCancha GC = new GestionCancha();
     private GestionJugadores GJ = new GestionJugadores();
     private GestionEmpleados GE = new GestionEmpleados();
     private GestionServiciosAdic GA = new GestionServiciosAdic();
@@ -21,7 +21,6 @@ public class OperacionesMenu extends javax.swing.JFrame {
     public OperacionesMenu() {
         initComponents();
         configurarLoginInicial();
-        this.GA = new GestionServiciosAdic();
     }
 
     private void configurarLoginInicial() {
@@ -228,7 +227,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
 
     private void MgcActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MgcActionPerformed
 
-        FrmGestionCanchas frmgcancha = new FrmGestionCanchas(this.gestionCancha);
+        FrmGestionCanchas frmgcancha = new FrmGestionCanchas(this.GC);
         frmgcancha.setLocationRelativeTo(null);
         frmgcancha.setVisible(true);
     }//GEN-LAST:event_MgcActionPerformed
