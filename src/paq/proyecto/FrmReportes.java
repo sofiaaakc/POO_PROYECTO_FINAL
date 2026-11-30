@@ -111,6 +111,55 @@ public class FrmReportes extends javax.swing.JFrame {
         }
         modelo.addRow(new String[]{"-", "TOTAL OPERACIONES", "-", String.valueOf(totalOperaciones)});
     }
+    
+    private void CargarTopJugadores() {
+        prepararModelo(new String[]{"DNI", "Jugador", "Reservas Finalizadas"});
+        Reserva[] arreglo = GR.getReservas();
+        int cant = GR.getConta();
+
+        Jugador[] unicos = new Jugador[cant];
+        int cantUnicos = 0;
+
+        for (int i = 0; i < cant; i++) {
+            Jugador j = (arreglo[i] != null) ? arreglo[i].getJugadorTitular() : null;
+            if (j != null && j.getReserF() > 0) {
+                boolean existe = false;
+                for (int k = 0; k < cantUnicos; k++) {
+                    if (unicos[k] != null && unicos[k].getDni() == j.getDni()) {
+                        existe = true;
+                        break;
+                    }
+                }
+                if (!existe) {
+                    unicos[cantUnicos++] = j;
+                }
+            }
+        }
+
+        for (int i = 0; i < cantUnicos - 1; i++) {
+            for (int k = 0; k < cantUnicos - 1 - i; k++) {
+                if (unicos[k] != null && unicos[k + 1] != null
+                        && unicos[k].getReserF() < unicos[k + 1].getReserF()) {
+                    Jugador aux = unicos[k];
+                    unicos[k] = unicos[k + 1];
+                    unicos[k + 1] = aux;
+                }
+            }
+        }
+
+        int totalReservasFinalizadas = 0;
+        for (int i = 0; i < cantUnicos; i++) {
+            if (unicos[i] != null) {
+                totalReservasFinalizadas += unicos[i].getReserF();
+                modelo.addRow(new String[]{
+                    String.valueOf(unicos[i].getDni()),
+                    unicos[i].getNom() + " " + unicos[i].getApell(),
+                    String.valueOf(unicos[i].getReserF())
+                });
+            }
+        }
+        modelo.addRow(new String[]{"-", "TOTAL FINALIZADAS", String.valueOf(totalReservasFinalizadas)});
+    }
 
     private int acumularEmpleado(Empleado[] emps, int[] conteo, int totalEmps, Empleado e) {
         for (int k = 0; k < totalEmps; k++) {

@@ -34,41 +34,7 @@ public class GestionReservas {
     }
 
     public boolean Validardispo(Cancha c, String fecha, String horainicio, int duracion) {
-        
-
-        if (c == null || "En Mantenimiento".equalsIgnoreCase(c.getEstado())) {
-            return false;
-        }
-        if (duracion < 1 || duracion > 3 || fecha == null) {
-            return false;
-        }
-
-        int inicioNuevo = parsearHora(horainicio);
-        if (inicioNuevo < 8 || inicioNuevo > 23) {
-            return false;
-        }
-        int finNuevo = inicioNuevo + duracion;
-        if (finNuevo > 24) {
-            return false;
-        }
-
-        for (int i = 0; i < conta; i++) {
-            Reserva r = Reservas[i];
-            if (r != null && r.getCcancha() != null
-                    && r.getCcancha().getCodigo() == c.getCodigo()
-                    && fecha.equals(r.getFecha())
-                    && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
-
-                int inicioExistente = parsearHora(r.getHoraInicio());
-                int finExistente = inicioExistente + r.getDuracion();
-
-                boolean hayCruce = (inicioNuevo < finExistente) && (finNuevo > inicioExistente);
-                if (hayCruce) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return motivoRechazoReserva(c, fecha, horainicio, duracion).isEmpty();
     }
 
     public Reserva crearreserva(Jugador titular, Cancha c, Recepcionista recep,
