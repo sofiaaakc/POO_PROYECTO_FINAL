@@ -38,17 +38,26 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="Servicios y Paquetes"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="MspActionPerformed"/>
+          </Events>
           <SubComponents>
-            <Menu class="javax.swing.JMenu" name="Msa">
+            <MenuItem class="javax.swing.JMenuItem" name="Msa">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Servicios Adicionales"/>
               </Properties>
-            </Menu>
-            <Menu class="javax.swing.JMenu" name="Mpp">
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="MsaActionPerformed"/>
+              </Events>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="Mpp">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Paquetes Promocionales"/>
               </Properties>
-            </Menu>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="MppActionPerformed"/>
+              </Events>
+            </MenuItem>
           </SubComponents>
         </Menu>
         <Menu class="javax.swing.JMenu" name="Mrp">

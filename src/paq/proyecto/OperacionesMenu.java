@@ -14,11 +14,13 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private GestionCancha gestionCancha = new GestionCancha();
     private GestionJugadores GJ = new GestionJugadores();
     private GestionEmpleados GE = new GestionEmpleados();
+    private GestionServiciosAdic GA = new GestionServiciosAdic();
     /**
      * Creates new form OperacionesMenu
      */
     public OperacionesMenu() {
         initComponents();
+        this.GA = new GestionServiciosAdic();
     }
 
     /**
@@ -36,8 +38,8 @@ public class OperacionesMenu extends javax.swing.JFrame {
         Mc = new javax.swing.JMenu();
         Mgc = new javax.swing.JMenuItem();
         Msp = new javax.swing.JMenu();
-        Msa = new javax.swing.JMenu();
-        Mpp = new javax.swing.JMenu();
+        Msa = new javax.swing.JMenuItem();
+        Mpp = new javax.swing.JMenuItem();
         Mrp = new javax.swing.JMenu();
         Mgr = new javax.swing.JMenu();
         Mopc = new javax.swing.JMenu();
@@ -64,11 +66,14 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenuBar1.add(Mc);
 
         Msp.setText("Servicios y Paquetes");
+        Msp.addActionListener(this::MspActionPerformed);
 
         Msa.setText("Servicios Adicionales");
+        Msa.addActionListener(this::MsaActionPerformed);
         Msp.add(Msa);
 
         Mpp.setText("Paquetes Promocionales");
+        Mpp.addActionListener(this::MppActionPerformed);
         Msp.add(Mpp);
 
         jMenuBar1.add(Msp);
@@ -129,6 +134,24 @@ public class OperacionesMenu extends javax.swing.JFrame {
         frmgcancha.setVisible(true);
     }//GEN-LAST:event_MgcActionPerformed
 
+    private void MspActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MspActionPerformed
+        
+    }//GEN-LAST:event_MspActionPerformed
+
+    private void MsaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MsaActionPerformed
+        FrmServiciosAdicionales frmsa = new FrmServiciosAdicionales(this.GA);
+        frmsa.setLocationRelativeTo(null);
+        frmsa.setVisible(true);
+    }//GEN-LAST:event_MsaActionPerformed
+
+    private void MppActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MppActionPerformed
+        FrmPaquetesPromocionales frmpp = new FrmPaquetesPromocionales(this.GA);
+        frmpp.setLocationRelativeTo(null);
+        frmpp.setVisible(true);
+        
+        
+    }//GEN-LAST:event_MppActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -163,10 +186,10 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JMenu Mgr;
     private javax.swing.JMenu Mj;
     private javax.swing.JMenu Mopc;
-    private javax.swing.JMenu Mpp;
+    private javax.swing.JMenuItem Mpp;
     private javax.swing.JMenu Mr;
     private javax.swing.JMenu Mrp;
-    private javax.swing.JMenu Msa;
+    private javax.swing.JMenuItem Msa;
     private javax.swing.JMenu Msp;
     private javax.swing.JMenuBar jMenuBar1;
     // End of variables declaration//GEN-END:variables
