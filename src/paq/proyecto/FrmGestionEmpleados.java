@@ -78,6 +78,20 @@ public class FrmGestionEmpleados extends javax.swing.JFrame {
             Bencargadocancha.setSelected(true);
         }
     }
+    
+    private boolean esEnteroValido(String texto) {
+        String t = texto.trim();
+        if (t.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < t.length(); i++) {
+            if (!Character.isDigit(t.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -294,25 +308,133 @@ public class FrmGestionEmpleados extends javax.swing.JFrame {
     }//GEN-LAST:event_ActualizarTablaActionPerformed
 
     private void ModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ModificarActionPerformed
-        int dni = Integer.parseInt(Tdni.getText());
-        String nom = Tnombre.getText();
-        String apell = Tapellido.getText();
-        String usuario = Tusuario.getText();
-        String contraseña = Tcontraseña.getText();
-
-        if (GE.Modificar(dni, nom, apell, usuario, contraseña)) {
-            CargarTablas();
+        if (this.Tdni.getText().trim().isEmpty()
+                || this.Tnombre.getText().trim().isEmpty()
+                || this.Tapellido.getText().trim().isEmpty()
+                || this.Tusuario.getText().trim().isEmpty()
+                || this.Tcontraseña.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Complete todos los campos obligatorios (DNI, nombre, apellido, usuario y contraseña).",
+                "Campos incompletos",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
         }
-        // TODO add your handling code here:
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
+        String nom = this.Tnombre.getText().trim();
+        String apell = this.Tapellido.getText().trim();
+        String usuario = this.Tusuario.getText().trim();
+        String contraseña = this.Tcontraseña.getText().trim();
+
+        int pos = GE.buscarPosPorDni(dni);
+        if (pos == -1) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se encontró ningún empleado con el DNI " + dni + ".",
+                "Empleado no encontrado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int posUsuario = GE.buscarPosPorUsuario(usuario);
+        if (posUsuario != -1 && posUsuario != pos) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "El usuario '" + usuario + "' ya está en uso por otro empleado.",
+                "Usuario duplicado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        boolean ok = GE.Modificar(dni, nom, apell, usuario, contraseña);
+        if (ok) {
+            CargarTablas();
+            javax.swing.JOptionPane.showMessageDialog(this, "Empleado modificado correctamente.");
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se pudo modificar el empleado.",
+                "Error al modificar",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+        }
     }//GEN-LAST:event_ModificarActionPerformed
 
     private void RegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegistrarActionPerformed
-        int dni = Integer.parseInt(Tdni.getText());
-        String nom = Tnombre.getText();
-        String apell = Tapellido.getText();
-        String usuario = Tusuario.getText();
-        String contraseña = Tcontraseña.getText();
+        if (this.Tdni.getText().trim().isEmpty()
+                || this.Tnombre.getText().trim().isEmpty()
+                || this.Tapellido.getText().trim().isEmpty()
+                || this.Tusuario.getText().trim().isEmpty()
+                || this.Tcontraseña.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Complete todos los campos obligatorios (DNI, nombre, apellido, usuario y contraseña).",
+                "Campos incompletos",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
+        String nom = this.Tnombre.getText().trim();
+        String apell = this.Tapellido.getText().trim();
+        String usuario = this.Tusuario.getText().trim();
+        String contraseña = this.Tcontraseña.getText().trim();
         String rol = obtenerRol();
+
+        if (dni <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "El DNI debe ser mayor que 0.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (GE.buscarPosPorDni(dni) != -1) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ya existe un empleado registrado con el DNI " + dni + ".",
+                "DNI duplicado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (GE.buscarPosPorUsuario(usuario) != -1) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ya existe un empleado registrado con el usuario '" + usuario + "'.",
+                "Usuario duplicado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
         Empleado emp;
         if ("Administrador".equals(rol)) {
@@ -323,14 +445,43 @@ public class FrmGestionEmpleados extends javax.swing.JFrame {
             emp = new EncargadoCancha(usuario, contraseña, dni, nom, apell);
         }
 
-        if (GE.IngresarEmpleado(emp)) {
+        boolean ok = GE.IngresarEmpleado(emp);
+        if (ok) {
             CargarTablas();
+            javax.swing.JOptionPane.showMessageDialog(this, "Empleado registrado correctamente.");
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se pudo registrar el empleado (verifique los datos o la capacidad máxima).",
+                "Error al registrar",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
         }
         // TODO add your handling code here:
     }//GEN-LAST:event_RegistrarActionPerformed
 
     private void BuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BuscarActionPerformed
-        int dni = Integer.parseInt(Tdni.getText());
+        if (this.Tdni.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese el DNI del empleado que desea buscar.",
+                "Campo vacío",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
         Empleado emp = GE.buscarporDni(dni);
 
         if (emp != null) {
@@ -339,17 +490,51 @@ public class FrmGestionEmpleados extends javax.swing.JFrame {
             Tusuario.setText(emp.getUsuario());
             Tcontraseña.setText(emp.getContraseña());
             seleccionarRol(emp.getRol());
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se encontró ningún empleado con el DNI " + dni + ".",
+                "Empleado no encontrado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
         }
-        // TODO add your handling code here:
     }//GEN-LAST:event_BuscarActionPerformed
 
     private void EliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_EliminarActionPerformed
-        int dni = Integer.parseInt(Tdni.getText());
-
-        if (GE.EliminarEmpleado(dni)) {
-            CargarTablas();
+        if (this.Tdni.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese el DNI del empleado que desea eliminar.",
+                "Campo vacío",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
         }
-        // TODO add your handling code here:
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
+        boolean ok = GE.EliminarEmpleado(dni);
+
+        if (ok) {
+            CargarTablas();
+            javax.swing.JOptionPane.showMessageDialog(this, "Empleado eliminado correctamente.");
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se encontró ningún empleado con el DNI " + dni + ".",
+                "Empleado no encontrado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+        }
     }//GEN-LAST:event_EliminarActionPerformed
 
     /**
