@@ -9,7 +9,8 @@ package paq.proyecto;
  * @author aleja
  */
 public class GestionReservas {
-     private Reserva[] Reservas;
+
+    private Reserva[] Reservas;
     private int conta;
     private ComprobantePago[] comprobantes;
     private int contaCompro;
@@ -21,28 +22,56 @@ public class GestionReservas {
         this.contaCompro = 0;
     }
 
+    private int parsearHora(String horaTexto) {
+        if (horaTexto == null || !horaTexto.contains(":")) {
+            return -1;
+        }
+        try {
+            String[] partes = horaTexto.trim().split(":");
+            return Integer.parseInt(partes[0]);
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+
     public boolean Validardispo(Cancha c, String fecha, String horainicio, int duracion) {
-        if (c == null || c.getEstado().equalsIgnoreCase("En Mantenimiento")) {
+        if (c == null || "En Mantenimiento".equalsIgnoreCase(c.getEstado())) {
             return false;
         }
-        if (duracion < 1 || duracion > 3) {
+        if (duracion < 1 || duracion > 3 || fecha == null) {
+            return false;
+        }
+
+        int inicioNuevo = parsearHora(horainicio);
+        if (inicioNuevo < 8 || inicioNuevo > 23) {
+            return false;
+        }
+        int finNuevo = inicioNuevo + duracion;
+        if (finNuevo > 24) {
             return false;
         }
 
         for (int i = 0; i < conta; i++) {
             Reserva r = Reservas[i];
-            if (r.getCcancha().getCodigo() == c.getCodigo() &&
-                r.getFecha().equals(fecha) &&
-                r.getHoraInicio().equals(horainicio) &&
-                !r.getEstado().equalsIgnoreCase("Cancelada")) {
-                return false;
+            if (r != null && r.getCcancha() != null
+                    && r.getCcancha().getCodigo() == c.getCodigo()
+                    && fecha.equals(r.getFecha())
+                    && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
+
+                int inicioExistente = parsearHora(r.getHoraInicio());
+                int finExistente = inicioExistente + r.getDuracion();
+
+                boolean hayCruce = (inicioNuevo < finExistente) && (finNuevo > inicioExistente);
+                if (hayCruce) {
+                    return false;
+                }
             }
         }
         return true;
     }
 
     public Reserva crearreserva(Jugador titular, Cancha c, Recepcionista recep,
-                                String fecha, String horaInicio, int duracion) {
+            String fecha, String horaInicio, int duracion) {
         if (conta >= Reservas.length) {
             return null;
         }
@@ -58,9 +87,9 @@ public class GestionReservas {
 
     public boolean confirmaradelanto(int numCorr, double montoAdelanto) {
         for (int i = 0; i < conta; i++) {
-            if (Reservas[i].getNumCorr() == numCorr && Reservas[i].getEstado().equals("Pendiente")) {
-                Reservas[i].confirmarReserva(montoAdelanto);
-                return true;
+            if (Reservas[i] != null && Reservas[i].getNumCorr() == numCorr
+                    && "Pendiente".equals(Reservas[i].getEstado())) {
+                return Reservas[i].confirmarReserva(montoAdelanto);
             }
         }
         return false;
@@ -68,7 +97,8 @@ public class GestionReservas {
 
     public boolean inicarpartido(int numCorr, EncargadoCancha encargado) {
         for (int i = 0; i < conta; i++) {
-            if (Reservas[i].getNumCorr() == numCorr && Reservas[i].getEstado().equals("Confirmada")) {
+            if (Reservas[i] != null && Reservas[i].getNumCorr() == numCorr
+                    && "Confirmada".equals(Reservas[i].getEstado())) {
                 Reservas[i].iniciarPartido(encargado);
                 return true;
             }
@@ -76,12 +106,37 @@ public class GestionReservas {
         return false;
     }
 
-    public ComprobantePago finalizaryemitircompro(int numCorr, String tipocompro, String ruc, String razonsocial) {
+    public boolean registrarIncidencia(int numCorr, Incidencia inc) {
+        if (inc == null) {
+            return false;
+        }
         for (int i = 0; i < conta; i++) {
-            if (Reservas[i].getNumCorr() == numCorr && Reservas[i].getEstado().equals("En Juego")) {
+            Reserva r = Reservas[i];
+            if (r != null && r.getNumCorr() == numCorr
+                    && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
+                r.agregarIncidencia(inc);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public ComprobantePago finalizaryemitircompro(int numCorr, String tipocompro, String ruc, String razonsocial) {
+        if (tipocompro == null) {
+            return null;
+        }
+        boolean esFactura = "Factura".equalsIgnoreCase(tipocompro.trim());
+        if (esFactura && (ruc == null || ruc.trim().isEmpty()
+                || razonsocial == null || razonsocial.trim().isEmpty())) {
+            return null;
+        }
+
+        for (int i = 0; i < conta; i++) {
+            Reserva r = Reservas[i];
+            if (r != null && r.getNumCorr() == numCorr && "En Juego".equals(r.getEstado())) {
                 if (contaCompro < comprobantes.length) {
-                    Reservas[i].cerrarPartido();
-                    ComprobantePago comp = new ComprobantePago(tipocompro, Reservas[i], ruc, razonsocial);
+                    r.cerrarPartido();
+                    ComprobantePago comp = new ComprobantePago(tipocompro, r, ruc, razonsocial);
                     comp.generarcalculoauto();
                     comprobantes[contaCompro] = comp;
                     contaCompro++;
@@ -94,8 +149,9 @@ public class GestionReservas {
 
     public double cancelarreserva(int numCorr, int horasAnticipacion) {
         for (int i = 0; i < conta; i++) {
-            if (Reservas[i].getNumCorr() == numCorr) {
-                if (!Reservas[i].getEstado().equals("Finalizada") && !Reservas[i].getEstado().equals("Cancelada")) {
+            if (Reservas[i] != null && Reservas[i].getNumCorr() == numCorr) {
+                if (!"Finalizada".equals(Reservas[i].getEstado())
+                        && !"Cancelada".equals(Reservas[i].getEstado())) {
                     return Reservas[i].cancelarreserva(horasAnticipacion);
                 }
             }
@@ -105,50 +161,103 @@ public class GestionReservas {
 
     public String reporteocupacio() {
         String texto = "=== REPORTE DE OCUPACIÓN ===\n";
+        int totalHoras = 0;
         for (int i = 0; i < conta; i++) {
-            if (!Reservas[i].getEstado().equalsIgnoreCase("Cancelada")) {
-                texto += "Cancha: " + Reservas[i].getCcancha().getCodigo() +
-                         " | Fecha: " + Reservas[i].getFecha() +
-                         " | Hora: " + Reservas[i].getHoraInicio() +
-                         " | Estado: " + Reservas[i].getEstado() + "\n";
+            Reserva r = Reservas[i];
+            if (r != null && !"Cancelada".equalsIgnoreCase(r.getEstado())) {
+                int codCancha = (r.getCcancha() != null) ? r.getCcancha().getCodigo() : 0;
+                totalHoras += r.getDuracion();
+                texto += "Cancha: " + codCancha
+                        + " | Fecha: " + r.getFecha()
+                        + " | Hora: " + r.getHoraInicio()
+                        + " | Duración: " + r.getDuracion() + "h"
+                        + " | Estado: " + r.getEstado() + "\n";
             }
         }
+        texto += "Total horas ocupadas: " + totalHoras + "\n";
         return texto;
     }
 
     public String reporteproductividad() {
         String texto = "=== REPORTE DE PRODUCTIVIDAD ===\n";
         for (int i = 0; i < conta; i++) {
-            String nombreEncargado = "Sin asignar";
-            if (Reservas[i].getEncargadoSupervision() != null) {
-                nombreEncargado = Reservas[i].getEncargadoSupervision().getNom();
+            Reserva r = Reservas[i];
+            if (r != null) {
+                String nombreRecep = (r.getRecepcionRegistro() != null)
+                        ? r.getRecepcionRegistro().getNom()
+                        : "Sin asignar";
+                String nombreEncargado = (r.getEncargadoSupervision() != null)
+                        ? r.getEncargadoSupervision().getNom()
+                        : "Sin asignar";
+                texto += "Reserva #" + r.getNumCorr()
+                        + " | Recepcionista: " + nombreRecep
+                        + " | Encargado: " + nombreEncargado + "\n";
             }
-            texto += "Reserva #" + Reservas[i].getNumCorr() +
-                     " | Recepcionista: " + Reservas[i].getRecepcionRegistro().getNom() +
-                     " | Encargado: " + nombreEncargado + "\n";
         }
         return texto;
     }
 
     public String reportetopjuga() {
-        String texto = "=== TOP JUGADORES ===\n";
+        Jugador[] unicos = new Jugador[conta];
+        int cantUnicos = 0;
+
         for (int i = 0; i < conta; i++) {
-            Jugador j = Reservas[i].getJugadorTitular();
-            if (j.getReserF() > 0) {
-                texto += j.getNom() + " - Reservas finalizadas: " + j.getReserF() + "\n";
+            Jugador actual = (Reservas[i] != null) ? Reservas[i].getJugadorTitular() : null;
+            if (actual != null && actual.getReserF() > 0) {
+                boolean yaExiste = false;
+                for (int j = 0; j < cantUnicos; j++) {
+                    if (unicos[j].getDni() == actual.getDni()) {
+                        yaExiste = true;
+                        break;
+                    }
+                }
+                if (!yaExiste) {
+                    unicos[cantUnicos++] = actual;
+                }
             }
+        }
+
+        for (int i = 0; i < cantUnicos - 1; i++) {
+            for (int j = 0; j < cantUnicos - 1 - i; j++) {
+                if (unicos[j].getReserF() < unicos[j + 1].getReserF()) {
+                    Jugador temp = unicos[j];
+                    unicos[j] = unicos[j + 1];
+                    unicos[j + 1] = temp;
+                }
+            }
+        }
+
+        String texto = "=== TOP JUGADORES ===\n";
+        for (int i = 0; i < cantUnicos; i++) {
+            texto += (i + 1) + ". " + unicos[i].getNom() + " " + unicos[i].getApell()
+                    + " - Reservas finalizadas: " + unicos[i].getReserF() + "\n";
         }
         return texto;
     }
 
     public String reporteingresos() {
+        double totalCanchas = 0.0;
+        double totalServicios = 0.0;
+        double totalPaquetes = 0.0;
         double totalGeneral = 0.0;
+
         for (int i = 0; i < contaCompro; i++) {
-            totalGeneral += comprobantes[i].getTotal();
+            ComprobantePago c = comprobantes[i];
+            if (c != null && c.getReserva() != null) {
+                Reserva r = c.getReserva();
+                totalCanchas += r.calcularcostoalquiler();
+                totalServicios += r.calcularMontoServicios();
+                totalPaquetes += r.calcularMontoPaquetes();
+                totalGeneral += c.getTotal();
+            }
         }
-        return "=== REPORTE DE INGRESOS ===\n" +
-               "Comprobantes emitidos: " + contaCompro + "\n" +
-               "Total recaudado: S/ " + totalGeneral + "\n";
+
+        return "=== REPORTE DE INGRESOS ===\n"
+                + "Comprobantes emitidos: " + contaCompro + "\n"
+                + "Ingresos por canchas: S/ " + totalCanchas + "\n"
+                + "Ingresos por servicios adicionales: S/ " + totalServicios + "\n"
+                + "Ingresos por paquetes promocionales: S/ " + totalPaquetes + "\n"
+                + "Total recaudado (con IGV): S/ " + totalGeneral + "\n";
     }
 
     public Reserva[] getReservas() {
