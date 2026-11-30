@@ -116,6 +116,14 @@ public class FrmPaquetesPromocionales extends javax.swing.JFrame {
         cantSeleccionados = 0;
         actualizarEtiquetaSeleccionados();
     }
+    
+    private void limpiarFormularioPaquete() 
+    {
+        this.TFNombre.setText("");
+        this.TFPrecio.setText("");
+        limpiarSeleccionServicios();
+    }
+    
 
     private boolean esEnteroValido(String texto) {
         String t = texto.trim();
@@ -149,81 +157,6 @@ public class FrmPaquetesPromocionales extends javax.swing.JFrame {
         }
         return true;
     }
-
-    private ServicioAdicional[] obtenerServiciosDesdeTexto(String textoCodigos) {
-        String limpio = textoCodigos.trim();
-        if (limpio.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Ingrese al menos un código de servicio adicional (ejemplo: 1, 2).",
-                "Servicios requeridos",
-                JOptionPane.WARNING_MESSAGE
-            );
-            return null;
-        }
-
-        String[] partes = limpio.split(",");
-        ServicioAdicional[] encontrados = new ServicioAdicional[partes.length];
-        int cant = 0;
-
-        for (int i = 0; i < partes.length; i++) {
-            String codStr = partes[i].trim();
-            if (!esEnteroValido(codStr)) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "El código '" + codStr + "' no es un número entero válido.",
-                    "Código inválido",
-                    JOptionPane.WARNING_MESSAGE
-                );
-                return null;
-            }
-
-            int cod = Integer.parseInt(codStr);
-            ServicioAdicional serv = gestionServicios.buscarServicioPorCodigo(cod);
-
-            if (serv == null) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "No existe ningún servicio adicional con el código " + cod + ".",
-                    "Servicio no encontrado",
-                    JOptionPane.WARNING_MESSAGE
-                );
-                return null;
-            }
-
-            if (serv.getStockDispo() <= 0) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "El servicio '" + serv.getNombre() + "' (código " + cod + ") no tiene stock disponible.",
-                    "Sin stock",
-                    JOptionPane.WARNING_MESSAGE
-                );
-                return null;
-            }
-
-            for (int j = 0; j < cant; j++) {
-                if (encontrados[j].getCodigo() == cod) {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "El código " + cod + " está repetido en el mismo paquete.",
-                        "Servicio repetido",
-                        JOptionPane.WARNING_MESSAGE
-                    );
-                    return null;
-                }
-            }
-
-            encontrados[cant] = serv;
-            cant++;
-        }
-
-        ServicioAdicional[] resultado = new ServicioAdicional[cant];
-        for (int i = 0; i < cant; i++) {
-            resultado[i] = encontrados[i];
-        }
-        return resultado;
-    }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -459,6 +392,8 @@ public class FrmPaquetesPromocionales extends javax.swing.JFrame {
 
         limpiarSeleccionServicios();
         cargarTabla();
+        limpiarFormularioPaquete();
+        JOptionPane.showMessageDialog(this, "Paquete promocional registrado correctamente.");
     }//GEN-LAST:event_jBRegistroActionPerformed
 
     private void jBModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBModificarActionPerformed
@@ -536,6 +471,8 @@ public class FrmPaquetesPromocionales extends javax.swing.JFrame {
         gestionServicios.ModificarPaquete(nombreActual, nuevoNombre, incluidos, precio);
         limpiarSeleccionServicios();
         cargarTabla();
+        limpiarFormularioPaquete();
+        JOptionPane.showMessageDialog(this, "Paquete promocional modficado correctamente.");
     }//GEN-LAST:event_jBModificarActionPerformed
 
     private void jBBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBBuscarActionPerformed
@@ -602,6 +539,8 @@ public class FrmPaquetesPromocionales extends javax.swing.JFrame {
 
         gestionServicios.EliminarPaquete(nombre);
         cargarTabla();
+        limpiarFormularioPaquete();
+        JOptionPane.showMessageDialog(this, "Paquete promocional eliminado correctamente.");
     }//GEN-LAST:event_jBEliminarActionPerformed
 
     private void jBActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBActualizarActionPerformed
