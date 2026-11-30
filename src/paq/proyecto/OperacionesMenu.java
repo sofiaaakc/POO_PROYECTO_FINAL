@@ -15,6 +15,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private GestionJugadores GJ = new GestionJugadores();
     private GestionEmpleados GE = new GestionEmpleados();
     private GestionServiciosAdic GA = new GestionServiciosAdic();
+    private GestionReservas GR = new GestionReservas();
     /**
      * Creates new form OperacionesMenu
      */
@@ -87,6 +88,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
         Me = new javax.swing.JMenu();
         Mge = new javax.swing.JMenuItem();
         Mr = new javax.swing.JMenu();
+        Mrepo = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -183,6 +185,12 @@ public class OperacionesMenu extends javax.swing.JFrame {
         jMenuBar1.add(Me);
 
         Mr.setText("Reportes");
+        Mr.addActionListener(this::MrActionPerformed);
+
+        Mrepo.setText("GestionarReportes");
+        Mrepo.addActionListener(this::MrepoActionPerformed);
+        Mr.add(Mrepo);
+
         jMenuBar1.add(Mr);
 
         setJMenuBar(jMenuBar1);
@@ -282,6 +290,17 @@ public class OperacionesMenu extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_BcerrarsesionActionPerformed
 
+    private void MrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MrActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_MrActionPerformed
+
+    private void MrepoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MrepoActionPerformed
+        FrmReportes frmrep = new FrmReportes(this.GR);
+        frmrep.setLocationRelativeTo(null);
+        frmrep.setVisible(true);
+        // TODO add your handling code here:
+    }//GEN-LAST:event_MrepoActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -320,6 +339,7 @@ public class OperacionesMenu extends javax.swing.JFrame {
     private javax.swing.JMenu Mopc;
     private javax.swing.JMenuItem Mpp;
     private javax.swing.JMenu Mr;
+    private javax.swing.JMenuItem Mrepo;
     private javax.swing.JMenu Mrp;
     private javax.swing.JMenuItem Msa;
     private javax.swing.JMenu Msp;
