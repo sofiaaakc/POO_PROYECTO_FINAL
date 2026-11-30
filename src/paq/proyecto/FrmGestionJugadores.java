@@ -67,7 +67,7 @@ public class FrmGestionJugadores extends javax.swing.JFrame {
         CerrarPestaña = new javax.swing.JButton();
         ActualizarTabla = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -219,21 +219,104 @@ public class FrmGestionJugadores extends javax.swing.JFrame {
 
     private void RegistarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RegistarActionPerformed
         
-        
-        String nom = this.Tnombre.getText();
-        String apell = this.Tapellido.getText();
-        int dni = Integer.parseInt(this.Tdni.getText());
-        int tel = Integer.parseInt(this.Ttelefono.getText());
-        String correo = this.Tcorreo.getText();
+        if (this.Tnombre.getText().trim().isEmpty()
+                || this.Tapellido.getText().trim().isEmpty()
+                || this.Tdni.getText().trim().isEmpty()
+                || this.Ttelefono.getText().trim().isEmpty()
+                || this.Tcorreo.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Complete todos los campos obligatorios (nombre, apellido, DNI, teléfono y correo).",
+                "Campos incompletos",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Ttelefono.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un teléfono numérico entero válido.",
+                "Teléfono inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        String nom = this.Tnombre.getText().trim();
+        String apell = this.Tapellido.getText().trim();
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
+        int tel = Integer.parseInt(this.Ttelefono.getText().trim());
+        String correo = this.Tcorreo.getText().trim();
+
+        if (dni <= 0 || tel <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "El DNI y el teléfono deben ser mayores que 0.",
+                "Datos inválidos",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (GJ.buscarporDni(dni) != null) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ya existe un jugador registrado con el DNI " + dni + ".",
+                "DNI duplicado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
         Jugador nuevo = new JugadorRegular(tel, 0, correo, dni, nom, apell);
-        GJ.IngresarJugador(nuevo);
+        boolean ok = GJ.IngresarJugador(nuevo);
+        if (!ok) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se pudo registrar el jugador (verifique los datos o la capacidad máxima).",
+                "Error al registrar",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         CargarTablas();
-        // TODO add your handling code here:
+        javax.swing.JOptionPane.showMessageDialog(this, "Jugador registrado correctamente.");
     }//GEN-LAST:event_RegistarActionPerformed
 
     private void BuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BuscarActionPerformed
-        int dni = Integer.parseInt(this.Tdni.getText());
+        if (this.Tdni.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese el DNI del jugador que desea buscar.",
+                "Campo vacío",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
         Jugador jug = GJ.buscarporDni(dni);
 
         if (jug != null) {
@@ -242,9 +325,13 @@ public class FrmGestionJugadores extends javax.swing.JFrame {
             this.Ttelefono.setText(String.valueOf(jug.getTel()));
             this.Tcorreo.setText(jug.getCorreo());
         } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Jugador no encontrado.");
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se encontró ningún jugador con el DNI " + dni + ".",
+                "Jugador no encontrado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
         }
-        // TODO add your handling code here:
     }//GEN-LAST:event_BuscarActionPerformed
 
     private void ActualizarTablaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ActualizarTablaActionPerformed
@@ -253,33 +340,105 @@ public class FrmGestionJugadores extends javax.swing.JFrame {
     }//GEN-LAST:event_ActualizarTablaActionPerformed
 
     private void ModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ModificarActionPerformed
-        int dni = Integer.parseInt(this.Tdni.getText());
-        String nom = this.Tnombre.getText();
-        String apell = this.Tapellido.getText();
-        int tel = Integer.parseInt(this.Ttelefono.getText());
-        String correo = this.Tcorreo.getText();
+        if (this.Tnombre.getText().trim().isEmpty()
+                || this.Tapellido.getText().trim().isEmpty()
+                || this.Tdni.getText().trim().isEmpty()
+                || this.Ttelefono.getText().trim().isEmpty()
+                || this.Tcorreo.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Complete todos los campos obligatorios (nombre, apellido, DNI, teléfono y correo).",
+                "Campos incompletos",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Ttelefono.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un teléfono numérico entero válido.",
+                "Teléfono inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
+        String nom = this.Tnombre.getText().trim();
+        String apell = this.Tapellido.getText().trim();
+        int tel = Integer.parseInt(this.Ttelefono.getText().trim());
+        String correo = this.Tcorreo.getText().trim();
+
+        if (tel <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "El teléfono debe ser mayor que 0.",
+                "Teléfono inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
         boolean ok = GJ.Modificar(dni, nom, apell, tel, correo);
         if (ok) {
             CargarTablas();
             javax.swing.JOptionPane.showMessageDialog(this, "Jugador modificado.");
         } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "No se pudo modificar. Revise el DNI y los datos.");
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se pudo modificar. Revise que el DNI exista y los datos sean válidos.",
+                "Error al modificar",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
         }
-        // TODO add your handling code here:
     }//GEN-LAST:event_ModificarActionPerformed
 
     private void EliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_EliminarActionPerformed
-        int dni = Integer.parseInt(this.Tdni.getText());
+        if (this.Tdni.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese el DNI del jugador que desea eliminar.",
+                "Campo vacío",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (!esEnteroValido(this.Tdni.getText())) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Ingrese un DNI numérico entero válido.",
+                "DNI inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int dni = Integer.parseInt(this.Tdni.getText().trim());
         boolean ok = GJ.EliminarJugador(dni);
 
         if (ok) {
             CargarTablas();
             javax.swing.JOptionPane.showMessageDialog(this, "Jugador eliminado.");
         } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "No se encontro un jugador con ese DNI.");
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "No se encontró un jugador con el DNI " + dni + ".",
+                "Jugador no encontrado",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
         }
-        // TODO add your handling code here:
     }//GEN-LAST:event_EliminarActionPerformed
 
     /**
@@ -312,7 +471,20 @@ public class FrmGestionJugadores extends javax.swing.JFrame {
             datos[6] = jug.getTipo();
             modelo.addRow(datos);
         } 
-}
+    }
+    
+    private boolean esEnteroValido(String texto) {
+        String t = texto.trim();
+        if (t.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < t.length(); i++) {
+            if (!Character.isDigit(t.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
     
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */

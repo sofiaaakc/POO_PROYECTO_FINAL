@@ -51,6 +51,9 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
             Cancha c = gestionCancha.getArreglo()[i];
             if (c != null) 
             {
+                float tarifaFinal = c.calcularTarifaBaseXHr();
+                float montoRecargo = tarifaFinal - c.getTarifaBaseXHr();
+
                 modelo.addRow(new Object[]
                 {
                     c.getCodigo(),
@@ -59,8 +62,8 @@ public class FrmGestionCanchas extends javax.swing.JFrame {
                     c.getCapMaxJugadores(),
                     c.getHorario(),
                     c.getTarifaBaseXHr(),
-                    c.getRecargo(),
-                    c.calcularTarifaBaseXHr(),
+                    montoRecargo,
+                    tarifaFinal,
                     c.getEstado()
                 });
             }
